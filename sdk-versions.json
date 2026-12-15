@@ -502,6 +502,10 @@
                         "desc": "Static packages: a composable that shows the package cards inside your screen."
                     },
                     {
+                        "name": "launchPackageConfirmation",
+                        "desc": "Static packages: open the confirmation of an existing package booking, by its order id."
+                    },
+                    {
                         "name": "launchBookings",
                         "desc": "My bookings: the user's trips, with add-ons after booking."
                     },
@@ -676,6 +680,10 @@
                     {
                         "name": "AlmatarStaticPackages",
                         "desc": "Composable with the package cards of one landing page: `landingPageId`, or the first page when it is `null`."
+                    },
+                    {
+                        "name": "launchPackageConfirmation",
+                        "desc": "Opens the confirmation of a package booking from its `orderId`, without the cards. From 1.0.6-alpha11."
                     }
                 ],
                 "codes": [
@@ -686,6 +694,10 @@
                     {
                         "label": "Data only",
                         "code": "AlmatarAppInitializer.getStaticPackagesLandingPages(\n    locale = locale,\n    generateTokenImpl = ::generateToken,\n    callback = object : StaticPackagesLandingPagesCallback {\n        override fun onSuccess(landingPages: List<LandingPage>) {\n            // e.g. let the user pick one, then show AlmatarStaticPackages(landingPageId = page.id)\n        }\n        override fun onError(error: Throwable) { }\n    },\n)"
+                    },
+                    {
+                        "label": "Confirmation",
+                        "code": "AlmatarAppInitializer.launchPackageConfirmation(\n    orderId = orderId,                    // the package booking's order id\n    locale = locale,\n    almatarFlowFinishedCallback = ::onFlowFinished,   // \"Back to home\"\n    generateTokenImpl = ::generateToken,\n)"
                     }
                 ],
                 "points": [
@@ -693,6 +705,7 @@
                     "The cards have no padding of their own, so they line up with your content. Set the padding with `modifier`, for example `Modifier.fillMaxWidth().padding(horizontal = 16.dp)`. Before 1.0.6-alpha05 the SDK added its own padding.",
                     "Changing `landingPageId` loads that page's packages.",
                     "On the confirmation, \"Back to home\" closes the package screens and calls `almatarFlowFinishedCallback`; \"Go to My Trips\" opens the bookings screen.",
+                    "`launchPackageConfirmation` opens the same confirmation screen for a booking you already have, for example from your own bookings list. It needs the order id, not the booking key.",
                     "`getStaticPackagesLandingPages` delivers its result on the main thread. Calling it again before the result arrives cancels the earlier call.",
                     "Using views, not Compose? Put `AlmatarStaticPackages` in a `ComposeView`."
                 ]

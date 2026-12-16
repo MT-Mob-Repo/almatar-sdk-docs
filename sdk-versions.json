@@ -133,7 +133,8 @@
                     "`bookingId`: Almatar's booking ID. Keep it with your payment record.",
                     "`amount`: the total to charge, in the booking's base currency.",
                     "`bookingKey`: the key that identifies the booking in Almatar.",
-                    "`productType`: `flight` or `hotel`.",
+                    "`productType`: `flight` or `hotel`, or `package` for static packages.",
+                    "Static packages: `bookingId` and `bookingKey` both hold the package order id from checkout. Save it, or pass it to `launchPackageConfirmation` to open the booking. From 1.0.6-alpha12; before that `bookingKey` was empty and `productType` was `null`.",
                     "How the money you collect reaches Almatar (settlement and invoicing) is agreed with the Almatar team. It isn't set in the SDK."
                 ],
                 "code": "AlmatarAppInitializer.launchHotels(\n    locale = LOCALE.ENGLISH,\n    almatarFlowFinishedCallback = { /* the user left the SDK */ },\n    generateTokenImpl = { callback -> callback(token, refreshToken, null) },\n    startPaymentFlowImpl = { bookingId, amount, bookingKey, productType, paymentFlowCallback ->\n        paymentFlowCallback(PaymentState.LOADING)\n        // Charge the user in your own checkout.\n        myCheckout.pay(bookingId, amount) { result ->\n            when (result) {\n                is PayResult.Paid -> paymentFlowCallback(PaymentState.SUCCESS)\n                is PayResult.Cancelled -> paymentFlowCallback(PaymentState.CANCELLED)\n                is PayResult.Failed -> paymentFlowCallback(PaymentState.FAILURE(result.message))\n            }\n        }\n    },\n)",
@@ -705,6 +706,7 @@
                     "The cards have no padding of their own, so they line up with your content. Set the padding with `modifier`, for example `Modifier.fillMaxWidth().padding(horizontal = 16.dp)`. Before 1.0.6-alpha05 the SDK added its own padding.",
                     "Changing `landingPageId` loads that page's packages.",
                     "On the confirmation, \"Back to home\" closes the package screens and calls `almatarFlowFinishedCallback`; \"Go to My Trips\" opens the bookings screen.",
+                    "With your own payment (`startPaymentFlowImpl`), the SDK passes the package order id as `bookingId` and `bookingKey`, and `package` as `productType`. Keep the order id to open the booking later. From 1.0.6-alpha12.",
                     "`launchPackageConfirmation` opens the same confirmation screen for a booking you already have, for example from your own bookings list. It needs the order id, not the booking key.",
                     "`getStaticPackagesLandingPages` delivers its result on the main thread. Calling it again before the result arrives cancels the earlier call.",
                     "Using views, not Compose? Put `AlmatarStaticPackages` in a `ComposeView`."

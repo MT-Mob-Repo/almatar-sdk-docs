@@ -329,6 +329,9 @@
             padding: 1px 6px;
             border-radius: 6px;
         }
+        .release h2 { text-transform: none; letter-spacing: 0; font-size: 17px; color: var(--text); }
+        .release h2 .meta { margin-left: 8px; font-weight: 400; }
+        .release .changelog { margin-bottom: 14px; }
         .empty { font-size: 14px; color: var(--muted); }
 
         /* Required settings-plugin card */
@@ -896,6 +899,27 @@
             return html;
         }
 
+        const CHANGE_TAGS = { added: "tag-new", changed: "tag-changed", fixed: "tag-new", removed: "tag-removed" };
+
+        // One card per release, newest first. The date comes from the release's versions[] entry.
+        function releaseNotesHtml(data) {
+            const notes = data.releaseNotes || {};
+            return (notes.intro ? `<p class="flowdesc">${rich(notes.intro)}</p>` : "")
+                + (notes.releases || []).slice().sort((a, b) => cmpVer(a.version, b.version)).map(n => {
+                    const entry = data.versions.find(v => v.version === n.version);
+                    const date = entry ? "Released " + entry.releaseDate : "Not released yet";
+                    const changes = n.changes.map(c =>
+                        `<li><span class="tag ${CHANGE_TAGS[c.type]}">${esc(c.type)}</span> ${rich(c.text)}`
+                        + (c.link ? ` <a href="${esc(c.link)}">Read more</a>` : "") + `</li>`).join("");
+                    return section(`<div class="card release"><h2>${esc(n.version)}<span class="meta">${esc(date)}</span></h2>`
+                        + (n.summary ? `<p class="notes">${rich(n.summary)}</p>` : "")
+                        + `<ul class="changelog">${changes}</ul>`
+                        + `<div class="subhead">When you upgrade</div>`
+                        + `<ul class="points">${n.upgrade.map(x => `<li>${rich(x)}</li>`).join("")}</ul></div>`,
+                        n.version, n.version);
+                }).join("");
+        }
+
         document.addEventListener("click", e => {
             const d = e.target.closest(".dialect");
             if (!d) return;
@@ -928,7 +952,8 @@
             { id: "payment", title: "Payment", sub: "Who takes the payment: Almatar, or your app.", flows: true },
             { id: "customize", title: "Customize the UI", sub: "Match the SDK screens to your app: colors, logo, background and bars." },
             { id: "debug", title: "Debugging", sub: "See what the SDK does while you integrate it." },
-            { id: "api", title: "Public API", sub: "Every public function in the selected version, and what changed in it.", flows: true }
+            { id: "api", title: "Public API", sub: "Every public function in the selected version, and what changed in it.", flows: true },
+            { id: "release-notes", title: "Release notes", sub: "What changed in each SDK release, and what to do when you upgrade." }
         ];
 
         // "#/customize/colors" -> { page: "customize", section: "colors" }
@@ -1025,6 +1050,7 @@
                 if (pageId === "migrate") html += sectionsHtml(data.migration);
                 if (pageId === "customize") html += sectionsHtml(data.customization);
                 if (pageId === "debug") html += sectionsHtml(data.debugging);
+                if (pageId === "release-notes") html += releaseNotesHtml(data);
                 if (pageId === "api") html += apiHtml(data, entry, flow);
                 document.getElementById("page").innerHTML = html;
                 renderedPage = pageId;

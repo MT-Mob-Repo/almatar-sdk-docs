@@ -104,6 +104,26 @@
                     "From `1.0.6-alpha08`, the SDK cleans the number up for you: it keeps the digits and drops a leading `00`, so `+966 920 005 511` and `00966920005511` both work. On earlier versions, pass digits only: a `+`, space or dash breaks the WhatsApp link.",
                     "The number must have WhatsApp. If it is empty or wrong, the support button opens a chat that doesn't work."
                 ]
+            },
+            {
+                "id": "token-expired",
+                "title": "Expired token",
+                "since": "1.0.6-alpha13",
+                "summary": "Pass `onTokenExpired` to `init` to know when the token you gave the SDK has expired. The SDK calls it on the main thread when an API that was sent your token returns 401. Generate a new token and hand it back through the callback: the SDK resends the failed requests with it, and the user stays on the same screen.",
+                "codes": [
+                    {
+                        "label": "Kotlin",
+                        "code": "AlmatarAppInitializer.init(\n    // ...\n    onTokenExpired = { callback ->\n        myBackend.generateToken(\n            onSuccess = { token, refreshToken -> callback(token, refreshToken, null) },\n            onError = { message -> callback(null, null, message) },\n        )\n    },\n)"
+                    }
+                ],
+                "points": [
+                    "It is called only for APIs that need the SDK token: bookings, packages and landing pages. A 401 from any other API the SDK calls, such as the car bookings list, is ignored.",
+                    "If the SDK has a refresh token, it tries that first. `onTokenExpired` is called only if the refresh fails.",
+                    "Several requests failing at once call it only once. Always answer, with a `null` token if you couldn't get a new one: until you do, or until the next `launch*` call, further 401s aren't reported.",
+                    "Each failed request waits up to 30 seconds for the new token and is resent once. If there is no new token by then, or the API rejects that one too, the user sees the normal error. A token that arrives later is used from the next request.",
+                    "In B2B the SDK sends the token with every API, so a 401 from any of them counts.",
+                    "B2B with SSO: don't answer the callback. Call `launchB2BSsoBookings` again with a new SSO token. The failed requests aren't resent."
+                ]
             }
         ]
     },
@@ -883,7 +903,7 @@
                     },
                     {
                         "label": "After (core)",
-                        "code": "// app/build.gradle.kts (core)\ndependencies {\n    // Google Play devices. For Huawei AppGallery use com.almatar:core-hms (see Setup).\n    implementation(\"com.almatar:core-gms:1.0.6-alpha12\")\n\n    // Optional: only if you want the tracking tools that general-sdk always bundled.\n    // implementation(\"com.almatar:analytics-tracking:1.0.11\")\n}"
+                        "code": "// app/build.gradle.kts (core)\ndependencies {\n    // Google Play devices. For Huawei AppGallery use com.almatar:core-hms (see Setup).\n    implementation(\"com.almatar:core-gms:1.0.6-alpha13\")\n\n    // Optional: only if you want the tracking tools that general-sdk always bundled.\n    // implementation(\"com.almatar:analytics-tracking:1.0.12\")\n}"
                     }
                 ],
                 "points": [
@@ -939,7 +959,210 @@
             }
         ]
     },
+    "releaseNotes": {
+        "intro": "Release notes start with `1.0.6-alpha13`. For an earlier version, pick it in the sidebar and read the notes on the Setup page.",
+        "releases": [
+            {
+                "version": "1.0.6-alpha13",
+                "summary": "Your app can now replace an expired SDK token while the user stays on the same screen.",
+                "changes": [
+                    {
+                        "type": "added",
+                        "text": "`onTokenExpired`, an optional parameter of `AlmatarAppInitializer.init`. The SDK calls it when an API that needs your token returns 401, so you can generate a new one.",
+                        "link": "#/init/token-expired"
+                    },
+                    {
+                        "type": "added",
+                        "text": "Requests that failed because the token expired are sent again, once, with the token you return from `onTokenExpired`. This doesn't apply to B2B with SSO: launch the flow again with a new SSO token."
+                    },
+                    {
+                        "type": "changed",
+                        "text": "Flight results: the quick filters are now Trip time, Airlines and Direct flights, and Sort and Filter moved to the bottom of the screen."
+                    },
+                    {
+                        "type": "changed",
+                        "text": "In dark mode, the status bar icons are always light, whatever you set in `AlmatarStatusBarConfig.lightIcons`. Light mode still follows your setting."
+                    },
+                    {
+                        "type": "changed",
+                        "text": "Car rental: the driver's license number accepts only English letters and numbers, without spaces."
+                    },
+                    {
+                        "type": "fixed",
+                        "text": "Hotel checkout: the price details now list the taxes and fees whenever the booking has any. Before, some bookings left them out."
+                    },
+                    {
+                        "type": "fixed",
+                        "text": "Package confirmation: the booking ID label now shows your `displayName` instead of Almatar."
+                    }
+                ],
+                "upgrade": [
+                    "No code changes are required. Without `onTokenExpired`, an expired token works as before.",
+                    "Needs analytics 1.0.12, which comes with core. If you use `analytics-tracking`, upgrade it to 1.0.12 at the same time: 1.0.11 doesn't work with this version."
+                ]
+            }
+        ]
+    },
     "versions": [
+        {
+            "version": "1.0.6-alpha13",
+            "releaseDate": "2026-12-17",
+            "requirements": {
+                "gradle": "9.8.0",
+                "agp": "9.4.1",
+                "kotlin": "2.4.20",
+                "ksp": "2.3.12",
+                "compileSdk": 37,
+                "minSdk": 26,
+                "jdk": 17
+            },
+            "notes": "Adds `onTokenExpired` to `init`: replace an expired SDK token, and the SDK sends the failed requests again with the new one. Also updates the flight results filters and hotel taxes and fees. Needs analytics 1.0.12: if you use analytics-tracking, upgrade it to 1.0.12 as well. See Release notes for every change.",
+            "settingsPluginVersion": "3.0.0",
+            "variants": {
+                "clean": {
+                    "permissions": [
+                        {
+                            "name": "android.permission.INTERNET",
+                            "from": "Almatar SDK, payments"
+                        },
+                        {
+                            "name": "android.permission.ACCESS_NETWORK_STATE",
+                            "from": "Almatar SDK, payments"
+                        },
+                        {
+                            "name": "android.permission.WAKE_LOCK",
+                            "from": "Almatar SDK"
+                        },
+                        {
+                            "name": "android.permission.ACCESS_COARSE_LOCATION",
+                            "from": "Almatar SDK"
+                        },
+                        {
+                            "name": "android.permission.ACCESS_FINE_LOCATION",
+                            "from": "Almatar SDK"
+                        },
+                        {
+                            "name": "android.permission.POST_NOTIFICATIONS",
+                            "from": "Almatar SDK"
+                        },
+                        {
+                            "name": "android.permission.ACCESS_WIFI_STATE",
+                            "from": "Almatar SDK, OPPWA payments SDK"
+                        },
+                        {
+                            "name": "android.permission.NFC",
+                            "from": "OPPWA payments SDK (card reading)"
+                        },
+                        {
+                            "name": "android.permission.USE_FINGERPRINT",
+                            "from": "OPPWA payments SDK"
+                        },
+                        {
+                            "name": "com.google.android.providers.gsf.permission.READ_GSERVICES",
+                            "from": "Fingerprint Pro, used by Checkout.com fraud checks"
+                        }
+                    ]
+                },
+                "tracking": {
+                    "settingsPluginId": "com.almatar.settings.tracking",
+                    "addons": [
+                        "com.almatar:analytics-tracking:1.0.12"
+                    ],
+                    "tools": [
+                        {
+                            "name": "UXCam",
+                            "version": "3.11.2",
+                            "purpose": "Session replay and heatmaps; passenger and payment fields are masked"
+                        },
+                        {
+                            "name": "Insider",
+                            "version": "17.6.0",
+                            "purpose": "Customer engagement and product events"
+                        },
+                        {
+                            "name": "WebEngage",
+                            "version": "5.2.0",
+                            "purpose": "Customer engagement and journey events"
+                        },
+                        {
+                            "name": "Adjust",
+                            "version": "5.8.0",
+                            "purpose": "Install attribution and conversion events"
+                        },
+                        {
+                            "name": "Mixpanel",
+                            "version": "8.11.1",
+                            "purpose": "Product analytics and feature experiments"
+                        },
+                        {
+                            "name": "Firebase Analytics",
+                            "version": "24.0.0",
+                            "purpose": "App analytics events"
+                        },
+                        {
+                            "name": "Firebase Messaging",
+                            "version": "26.0.0",
+                            "purpose": "Push notifications for the engagement tools"
+                        }
+                    ],
+                    "extraPermissions": [
+                        {
+                            "name": "com.google.android.gms.permission.AD_ID",
+                            "from": "Adjust, Firebase Analytics"
+                        },
+                        {
+                            "name": "android.permission.ACCESS_ADSERVICES_AD_ID",
+                            "from": "Firebase Analytics"
+                        },
+                        {
+                            "name": "android.permission.ACCESS_ADSERVICES_ATTRIBUTION",
+                            "from": "Firebase Analytics"
+                        },
+                        {
+                            "name": "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE",
+                            "from": "Firebase Analytics (install referrer)"
+                        },
+                        {
+                            "name": "android.permission.RECEIVE_BOOT_COMPLETED",
+                            "from": "WorkManager (via the tracking tools)"
+                        },
+                        {
+                            "name": "android.permission.FOREGROUND_SERVICE",
+                            "from": "WorkManager (via the tracking tools)"
+                        },
+                        {
+                            "name": "com.google.android.c2dm.permission.RECEIVE",
+                            "from": "Firebase Messaging"
+                        },
+                        {
+                            "name": "android.permission.BLUETOOTH",
+                            "from": "Mixpanel"
+                        },
+                        {
+                            "name": "android.permission.BROADCAST_CLOSE_SYSTEM_DIALOGS",
+                            "from": "WebEngage"
+                        }
+                    ]
+                }
+            },
+            "api": {
+                "added": [],
+                "changed": [
+                    {
+                        "name": "AlmatarAppInitializer.init",
+                        "group": "Initialization",
+                        "flows": [
+                            "b2c",
+                            "b2b",
+                            "sso"
+                        ],
+                        "signature": "fun init(\n    application: Application,\n    baseUrl: String,\n    almatarEnvironment: AlmatarEnvironment,\n    supportNumber: String,\n    almatarUiConfig: AlmatarUiConfig = AlmatarUiConfig(),\n    supportedCountry: SupportedCountry = SupportedCountry.ALL,\n    enableSDK: Boolean = true,\n    enableB2bSDK: Boolean = false,\n    brandName: String? = null,\n    onTokenExpired: ((generateTokenCallback: GenerateTokenCallback) -> Unit)? = null,\n)",
+                        "desc": "Bootstraps the SDK (API/console URLs, environment, support number, UI config). Set enableB2bSDK = true for B2B / SSO. brandName is required for any partner without a website. onTokenExpired is called when an API that needs your token returns 401: generate a new token and return it through the callback."
+                    }
+                ],
+                "removed": []
+            }
+        },
         {
             "version": "1.0.6-alpha12",
             "releaseDate": "2026-12-16",

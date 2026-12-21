@@ -903,7 +903,7 @@
                     },
                     {
                         "label": "After (core)",
-                        "code": "// app/build.gradle.kts (core)\ndependencies {\n    // Google Play devices. For Huawei AppGallery use com.almatar:core-hms (see Setup).\n    implementation(\"com.almatar:core-gms:1.0.6-alpha13\")\n\n    // Optional: only if you want the tracking tools that general-sdk always bundled.\n    // implementation(\"com.almatar:analytics-tracking:1.0.12\")\n}"
+                        "code": "// app/build.gradle.kts (core)\ndependencies {\n    // Google Play devices. For Huawei AppGallery use com.almatar:core-hms (see Setup).\n    implementation(\"com.almatar:core-gms:1.0.6-alpha14\")\n\n    // Optional: only if you want the tracking tools that general-sdk always bundled.\n    // implementation(\"com.almatar:analytics-tracking:1.0.12\")\n}"
                     }
                 ],
                 "points": [
@@ -963,6 +963,32 @@
         "intro": "Release notes start with `1.0.6-alpha13`. For an earlier version, pick it in the sidebar and read the notes on the Setup page.",
         "releases": [
             {
+                "version": "1.0.6-alpha14",
+                "summary": "Static packages no longer fail with 401 when your app takes a moment to return the token.",
+                "changes": [
+                    {
+                        "type": "fixed",
+                        "text": "`AlmatarStaticPackages`, `getStaticPackagesLandingPages` and `launchPackageConfirmation` now wait for the token from your `generateTokenImpl` before calling the packages APIs. Before, outside B2B they could call them first and get 401 when your app fetched the token asynchronously."
+                    },
+                    {
+                        "type": "changed",
+                        "text": "Outside B2B, if `generateTokenImpl` returns no token, these three entry points call `sdkLaunchCallback.onError` (or `onError` of the landing pages callback) instead of opening. `AlmatarStaticPackages` shows its error card."
+                    },
+                    {
+                        "type": "fixed",
+                        "text": "Flight passenger details: saving a passenger no longer closes the form or loses what was typed when the save fails, and a passenger is no longer listed twice after a slow or failed save. The age check now accepts children only under 12 and infants only under 2."
+                    },
+                    {
+                        "type": "changed",
+                        "text": "My Trips: package booking cards no longer show the number of guests where the number of rooms belongs. The rooms stay hidden until the API returns them."
+                    }
+                ],
+                "upgrade": [
+                    "No code changes are required.",
+                    "Still needs analytics 1.0.12. No change for `analytics-tracking`."
+                ]
+            },
+            {
                 "version": "1.0.6-alpha13",
                 "summary": "Your app can now replace an expired SDK token while the user stays on the same screen.",
                 "changes": [
@@ -1004,6 +1030,153 @@
         ]
     },
     "versions": [
+        {
+            "version": "1.0.6-alpha14",
+            "releaseDate": "2026-12-21",
+            "requirements": {
+                "gradle": "9.8.0",
+                "agp": "9.4.1",
+                "kotlin": "2.4.20",
+                "ksp": "2.3.12",
+                "compileSdk": 37,
+                "minSdk": 26,
+                "jdk": 17
+            },
+            "notes": "Static packages wait for your token: `AlmatarStaticPackages`, `getStaticPackagesLandingPages` and `launchPackageConfirmation` no longer call the packages APIs before `generateTokenImpl` returns, which caused random 401s. Also fixes saving flight passengers. Still needs analytics 1.0.12. See Release notes for every change.",
+            "settingsPluginVersion": "3.0.0",
+            "variants": {
+                "clean": {
+                    "permissions": [
+                        {
+                            "name": "android.permission.INTERNET",
+                            "from": "Almatar SDK, payments"
+                        },
+                        {
+                            "name": "android.permission.ACCESS_NETWORK_STATE",
+                            "from": "Almatar SDK, payments"
+                        },
+                        {
+                            "name": "android.permission.WAKE_LOCK",
+                            "from": "Almatar SDK"
+                        },
+                        {
+                            "name": "android.permission.ACCESS_COARSE_LOCATION",
+                            "from": "Almatar SDK"
+                        },
+                        {
+                            "name": "android.permission.ACCESS_FINE_LOCATION",
+                            "from": "Almatar SDK"
+                        },
+                        {
+                            "name": "android.permission.POST_NOTIFICATIONS",
+                            "from": "Almatar SDK"
+                        },
+                        {
+                            "name": "android.permission.ACCESS_WIFI_STATE",
+                            "from": "Almatar SDK, OPPWA payments SDK"
+                        },
+                        {
+                            "name": "android.permission.NFC",
+                            "from": "OPPWA payments SDK (card reading)"
+                        },
+                        {
+                            "name": "android.permission.USE_FINGERPRINT",
+                            "from": "OPPWA payments SDK"
+                        },
+                        {
+                            "name": "com.google.android.providers.gsf.permission.READ_GSERVICES",
+                            "from": "Fingerprint Pro, used by Checkout.com fraud checks"
+                        }
+                    ]
+                },
+                "tracking": {
+                    "settingsPluginId": "com.almatar.settings.tracking",
+                    "addons": [
+                        "com.almatar:analytics-tracking:1.0.12"
+                    ],
+                    "tools": [
+                        {
+                            "name": "UXCam",
+                            "version": "3.11.2",
+                            "purpose": "Session replay and heatmaps; passenger and payment fields are masked"
+                        },
+                        {
+                            "name": "Insider",
+                            "version": "17.6.0",
+                            "purpose": "Customer engagement and product events"
+                        },
+                        {
+                            "name": "WebEngage",
+                            "version": "5.2.0",
+                            "purpose": "Customer engagement and journey events"
+                        },
+                        {
+                            "name": "Adjust",
+                            "version": "5.8.0",
+                            "purpose": "Install attribution and conversion events"
+                        },
+                        {
+                            "name": "Mixpanel",
+                            "version": "8.11.1",
+                            "purpose": "Product analytics and feature experiments"
+                        },
+                        {
+                            "name": "Firebase Analytics",
+                            "version": "24.0.0",
+                            "purpose": "App analytics events"
+                        },
+                        {
+                            "name": "Firebase Messaging",
+                            "version": "26.0.0",
+                            "purpose": "Push notifications for the engagement tools"
+                        }
+                    ],
+                    "extraPermissions": [
+                        {
+                            "name": "com.google.android.gms.permission.AD_ID",
+                            "from": "Adjust, Firebase Analytics"
+                        },
+                        {
+                            "name": "android.permission.ACCESS_ADSERVICES_AD_ID",
+                            "from": "Firebase Analytics"
+                        },
+                        {
+                            "name": "android.permission.ACCESS_ADSERVICES_ATTRIBUTION",
+                            "from": "Firebase Analytics"
+                        },
+                        {
+                            "name": "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE",
+                            "from": "Firebase Analytics (install referrer)"
+                        },
+                        {
+                            "name": "android.permission.RECEIVE_BOOT_COMPLETED",
+                            "from": "WorkManager (via the tracking tools)"
+                        },
+                        {
+                            "name": "android.permission.FOREGROUND_SERVICE",
+                            "from": "WorkManager (via the tracking tools)"
+                        },
+                        {
+                            "name": "com.google.android.c2dm.permission.RECEIVE",
+                            "from": "Firebase Messaging"
+                        },
+                        {
+                            "name": "android.permission.BLUETOOTH",
+                            "from": "Mixpanel"
+                        },
+                        {
+                            "name": "android.permission.BROADCAST_CLOSE_SYSTEM_DIALOGS",
+                            "from": "WebEngage"
+                        }
+                    ]
+                }
+            },
+            "api": {
+                "added": [],
+                "changed": [],
+                "removed": []
+            }
+        },
         {
             "version": "1.0.6-alpha13",
             "releaseDate": "2026-12-17",
